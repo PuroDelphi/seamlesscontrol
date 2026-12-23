@@ -63,7 +63,7 @@ La [guía Windows](docs/WINDOWS.es.md) explica la verificación SHA-256, el fire
 3. **En ambos equipos:** compara el código de **seis cifras** y aprueba solo si coincide. La huella de identidad larga no es ese código. El receptor aparecerá en **3 · Equipos emparejados**.
 4. **En el origen:** coloca el receptor en **4 · Mapa de pantallas**, junto a tu equipo y en el lado donde esté físicamente su pantalla. Esto guarda el borde: **todavía no conecta**.
 5. **Inicia la sesión:** en Omarchy, pulsa **Conectar** junto al receptor descubierto, o usa **Ajustes → Conectar por IP** si no aparece. En Windows, **Conectar** en la fila prepara Inicio; pulsa **Conectar otra vez en Inicio** para arrancar la sesión.
-6. Cuando esté listo, cruza el **borde exterior del escritorio completo**, no la separación entre monitores del mismo equipo. Vuelve por el borde de entrada del receptor o con **Escape** físico. El regreso deja la sesión preparada para otro cruce; detenerla es una acción distinta.
+6. Cuando esté listo, cruza el **borde exterior del escritorio completo**, no la separación entre monitores del mismo equipo. Vuelve por el borde de entrada del receptor o con **Escape** físico. El regreso deja la sesión preparada para otro cruce; detenerla es una acción distinta. En Omarchy con monitores escalonados, solo los monitores más alejados en la dirección elegida activan la captura.
 
 ![Equipos de Windows: alternativas de emparejamiento, pares y ubicación en el mapa](docs/images/windows-devices-es.png)
 

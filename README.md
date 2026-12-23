@@ -63,7 +63,7 @@ The [Windows guide](docs/WINDOWS.md) covers SHA-256 verification, firewall setup
 3. **On both computers:** compare the **six-digit** code and approve only if it matches. The long identity fingerprint is not this code. The receiver appears under **3 · Paired computers**.
 4. **On the source:** place the receiver in **4 · Screen layout**, next to your computer on the side where its physical screen sits. This saves the crossing edge: **it does not connect yet**.
 5. **Start the session:** in Omarchy, select **Connect** beside the discovered receiver, or use **Settings → Connect by IP** if it is not listed. In Windows, **Connect** in a computer row prepares Overview; select **Connect again on Overview** to start the session.
-6. Once ready, cross the **outer edge of the complete desktop**, not the boundary between monitors on the same computer. Return across the receiver's entry edge or with physical **Escape**. Returning keeps the session ready for another crossing; stopping it is a separate action.
+6. Once ready, cross the **outer edge of the complete desktop**, not the boundary between monitors on the same computer. Return across the receiver's entry edge or with physical **Escape**. Returning keeps the session ready for another crossing; stopping it is a separate action. On Omarchy with staggered monitors, only the monitors farthest in the selected direction trigger capture.
 
 ![Windows Computers: pairing alternatives, trusted peers and screen placement](docs/images/windows-devices-en.png)
 

@@ -41,8 +41,8 @@ mod linux {
         rotate_identity, save_topology,
     };
     use seamlesscontrol_core::topology::{
-        Edge as LogicalEdge, EdgeReturnDetector, Machine, Rect, Slot, clear_of_external_edge,
-        edge_entry_point, edge_fraction, edge_release_point, external_barriers,
+        Edge as LogicalEdge, EdgeReturnDetector, Machine, Rect, Slot, capture_barriers,
+        clear_of_external_edge, edge_entry_point, edge_fraction, edge_release_point,
     };
     use std::collections::{BTreeMap, BTreeSet, HashMap};
     use std::error::Error;
@@ -328,7 +328,7 @@ mod linux {
                     .map_err(Into::into)
             })
             .collect::<Result<_, Box<dyn Error>>>()?;
-        let segments = external_barriers(&regions, edge.logical());
+        let segments = capture_barriers(&regions, edge.logical());
         if segments.is_empty() {
             return Err("the portal returned no exposed monitor edge".into());
         }
@@ -387,7 +387,7 @@ mod linux {
             let Some(Machine::Peer(peer)) = topology.neighbor(Machine::Local, edge) else {
                 continue;
             };
-            for segment in external_barriers(&regions, edge) {
+            for segment in capture_barriers(&regions, edge) {
                 let number = u32::try_from(barriers.len() + 1)?;
                 let id = BarrierID::new(number).ok_or("invalid barrier ID")?;
                 barriers.push(Barrier::new(
