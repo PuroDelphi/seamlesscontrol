@@ -127,6 +127,24 @@ pub fn external_barriers(regions: &[Rect], edge: Edge) -> Vec<BarrierSegment> {
     barriers
 }
 
+/// Hyprland can disconnect the portal when a barrier covers only part of a
+/// monitor side at a step in the desktop outline. Install capture barriers
+/// only at the desktop limit, including every monitor sharing that limit.
+pub fn capture_barriers(regions: &[Rect], edge: Edge) -> Vec<BarrierSegment> {
+    let limit = match edge {
+        Edge::Left => regions.iter().map(|r| r.x).min(),
+        Edge::Right => regions.iter().map(|r| r.right()).max(),
+        Edge::Top => regions.iter().map(|r| r.y).min(),
+        Edge::Bottom => regions.iter().map(|r| r.bottom()).max(),
+    };
+    let mut segments = external_barriers(regions, edge);
+    segments.retain(|s| match edge {
+        Edge::Left | Edge::Right => Some(s.x1) == limit,
+        Edge::Top | Edge::Bottom => Some(s.y1) == limit,
+    });
+    segments
+}
+
 pub struct EdgeReturnDetector {
     edge: Edge,
     segments: Vec<BarrierSegment>,
@@ -803,6 +821,35 @@ mod tests {
     fn invalid_geometry_is_rejected() {
         assert!(Rect::new(0, 0, 0, 1).is_none());
         assert!(Rect::new(i32::MAX, 0, 10, 10).is_none());
+    }
+
+    #[test]
+    fn capture_uses_desktop_limits_on_staggered_monitors() {
+        let regions = [
+            Rect::new(0, 0, 2560, 1440).unwrap(),
+            Rect::new(2560, 720, 1280, 720).unwrap(),
+        ];
+        assert_eq!(
+            capture_barriers(&regions, Edge::Right),
+            vec![BarrierSegment {
+                x1: 3840,
+                y1: 720,
+                x2: 3840,
+                y2: 1439,
+            }]
+        );
+        assert_eq!(capture_barriers(&regions, Edge::Bottom).len(), 2);
+        assert_eq!(capture_barriers(&regions, Edge::Top).len(), 1);
+        let mirrored = [
+            Rect::new(-1280, -720, 1280, 720).unwrap(),
+            Rect::new(0, -720, 2560, 1440).unwrap(),
+        ];
+        for (edge, x, y) in [(Edge::Left, -1280, -720), (Edge::Bottom, 0, 720)] {
+            let segments = capture_barriers(&mirrored, edge);
+            assert_eq!(segments.len(), 1);
+            assert_eq!((segments[0].x1, segments[0].y1), (x, y));
+        }
+        assert!(capture_barriers(&[], Edge::Left).is_empty());
     }
 
     #[test]
