@@ -34,6 +34,8 @@ Esta guía reúne la operación manual, los paquetes, la seguridad y los límite
 
 `omarchy plugin add https://github.com/PuroDelphi/seamlesscontrol.git --enable` instala el widget. Omarchy no ejecuta hooks de instalación del repositorio. El botón **Instalar agente** abre una terminal de Omarchy y ejecuta `packaging/install-agent.sh`. Instala los paquetes ausentes `rust`, `avahi` y `wl-clipboard` con `omarchy pkg add`, compila el binario release y lo instala en `~/.local/bin`. Registra solo los paquetes que instaló en `~/.local/state/seamlesscontrol/installed-packages`. Avahi se activa cuando hace falta para el descubrimiento mDNS. Las cuatro unidades de usuario se instalan, pero quedan deshabilitadas. Los archivos de servicio existentes se conservan si difieren de los incluidos en el plugin.
 
+Durante la instalación y las actualizaciones, Cargo guarda los archivos de compilación en `$XDG_CACHE_HOME/seamlesscontrol/target` (por defecto, `~/.cache/seamlesscontrol/target`). Así quedan fuera del directorio que Omarchy vigila para detectar cambios en los plugins. Puedes borrar esta caché entre compilaciones para liberar espacio. Cargo la volverá a crear en la siguiente compilación.
+
 Alternativa desde terminal:
 
 ```bash
