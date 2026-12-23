@@ -2,12 +2,10 @@
 set -euo pipefail
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-if [[ ! -x "$repo_dir/agent/target/release/seamlesscontrold" ]]; then
-  cargo build --release --quiet --manifest-path "$repo_dir/agent/Cargo.toml" --bin seamlesscontrold
-fi
 scratch=$(mktemp -d /tmp/seamlesscontrol-setup-XXXXXX)
 trap 'rm -rf -- "$scratch"' EXIT
 fake_home="$scratch/home"
+unset CARGO CARGO_TARGET_DIR XDG_BIN_HOME
 mkdir -p "$fake_home" "$scratch/mock" "$scratch/run"
 custom_unit="$fake_home/.config/systemd/user/seamlesscontrol-sender.service"
 mkdir -p "$(dirname "$custom_unit")"
@@ -17,8 +15,13 @@ for command in dirname install mktemp rm mv chmod touch grep cmp; do
 done
 cat >"$scratch/mock/cargo" <<'MOCK'
 #!/usr/bin/bash
+set -euo pipefail
 if [[ $1 == --version ]]; then printf 'cargo test stub\n'; exit 0; fi
 [[ $1 == build ]]
+# Only provide the artifact in the requested cache, outside the watched plugin.
+[[ -n ${CARGO_TARGET_DIR:-} ]]
+install -d "$CARGO_TARGET_DIR/release"
+printf '%s\n' "$CARGO_TARGET_DIR" > "$CARGO_TARGET_DIR/release/seamlesscontrold"
 MOCK
 cat >"$scratch/mock/pacman" <<'MOCK'
 #!/usr/bin/bash
@@ -40,11 +43,13 @@ MOCK
 chmod 755 "$scratch/mock"/{cargo,pacman,omarchy,systemctl}
 : > "$scratch/packages"
 
-for _ in 1 2; do
-  HOME="$fake_home" XDG_CONFIG_HOME="$fake_home/.config" \
+for cache_home in "" "$scratch/custom cache"; do
+  HOME="$fake_home" XDG_CONFIG_HOME="$fake_home/.config" XDG_CACHE_HOME="$cache_home" \
     XDG_STATE_HOME="$fake_home/.local/state" XDG_RUNTIME_DIR="$scratch/run" \
     SC_PACKAGE_DB="$scratch/packages" SC_OMARCHY_LOG="$scratch/omarchy.log" \
     PATH="$scratch/mock" /usr/bin/bash "$repo_dir/packaging/install-agent.sh" >/dev/null
+  expected_target=${cache_home:-"$fake_home/.cache"}/seamlesscontrol/target
+  [[ $(cat "$fake_home/.local/bin/seamlesscontrold") == "$expected_target" ]]
 done
 marker="$fake_home/.local/state/seamlesscontrol/installed-packages"
 [[ $(sort "$marker") == $'avahi\nwl-clipboard' ]]

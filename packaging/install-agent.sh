@@ -57,11 +57,15 @@ if [[ ${SEAMLESSCONTROL_INSTALL_DEPS:-1} == 1 ]]; then
   fi
 fi
 
-"$cargo_bin" build --release --locked --manifest-path "$repo_dir/agent/Cargo.toml" --bin seamlesscontrold
+# Omarchy reloads the widget when files change under the plugin, interrupting
+# setup. Keep Cargo output outside the watched tree while building from the repo.
+target_dir=${XDG_CACHE_HOME:-"$HOME/.cache"}/seamlesscontrol/target
+CARGO_TARGET_DIR="$target_dir" "$cargo_bin" build --release --locked \
+  --manifest-path "$repo_dir/agent/Cargo.toml" --bin seamlesscontrold
 install -d -m 755 "$install_dir"
 temp_bin=$(mktemp "$install_dir/.seamlesscontrold.XXXXXXXX")
 trap 'rm -f -- "$temp_bin"' EXIT
-install -m 755 "$repo_dir/agent/target/release/seamlesscontrold" "$temp_bin"
+install -m 755 "$target_dir/release/seamlesscontrold" "$temp_bin"
 mv -f -- "$temp_bin" "$install_dir/seamlesscontrold"
 trap - EXIT
 
